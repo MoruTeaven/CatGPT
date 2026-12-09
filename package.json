@@ -1,0 +1,35 @@
+{
+  "name": "catgpt",
+  "version": "0.1.0-dev.1",
+  "private": true,
+  "type": "module",
+  "description": "喵 GPT —— 不管你发什么，都只会喵喵叫。纯前端恶搞项目。",
+  "packageManager": "pnpm@11.7.0",
+  "scripts": {
+    "build": "matcha build",
+    "build:web": "matcha build web",
+    "build:utools": "matcha build utools",
+    "build:ztools": "matcha build ztools",
+    "dev": "matcha dev",
+    "dev:web": "matcha dev web",
+    "verify": "matcha verify",
+    "clean": "matcha clean",
+    "doctor": "matcha doctor",
+    "selfcheck": "matcha selfcheck",
+    "graph": "matcha graph",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@moruteaven/matchabuild": "file:../mocha/packages/matcha",
+    "@moruteaven/matchabuild-plugin-utools": "file:../mocha/packages/matcha-plugin-utools",
+    "@moruteaven/matchabuild-plugin-ztools": "file:../mocha/packages/matcha-plugin-ztools",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7"
+  },
+  "engines": {
+    "node": ">=20.10"
+  }
+}

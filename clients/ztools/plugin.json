@@ -1,0 +1,15 @@
+{
+  "main": "index.html",
+  "logo": "logo.png",
+  "preload": "preload.js",
+  "pluginName": "喵 GPT",
+  "description": "不管你发什么，本喵只会喵喵叫。",
+  "version": "0.1.0-dev.1",
+  "features": [
+    {
+      "code": "catgpt",
+      "explain": "喵 GPT · 只会喵喵叫的聊天",
+      "cmds": ["喵GPT", "catgpt", "喵"]
+    }
+  ]
+}

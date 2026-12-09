@@ -1,0 +1,12 @@
+{
+  "name": "@moruteaven/catgpt-client-ztools",
+  "version": "0.1.0-dev.1",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@moruteaven/catgpt-core": "workspace:*",
+    "@moruteaven/catgpt-ui-dom": "workspace:*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
