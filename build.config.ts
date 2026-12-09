@@ -79,8 +79,14 @@ export default defineBuildConfig({
 
   selfcheck: {
     release: {
-      // SemVer：允许 -dev.N 等预发布标识
+      // SemVer：允许 -dev.N 等预发布标识（文档路径，待 matchabuild 修复生效）
       versionPattern: '^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$',
+    },
+    checks: {
+      // 当前实现实际读取的路径（checkVersionFormat 的 opt.pattern）
+      'release.version-format': {
+        pattern: '^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$',
+      },
     },
   },
 });
