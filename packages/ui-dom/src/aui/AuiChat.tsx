@@ -20,7 +20,7 @@ import { createMeowAdapter } from './meowAdapter';
 import { CatIcon, CopyIcon, GlobeIcon, MenuIcon, SendIcon } from './icons';
 
 /**
- * assistant-ui 驱动的喵 GPT 界面。
+ * assistant-ui 驱动的 CatGPT 界面。
  * 只在 DOM 端（web/uTools/ZTools）使用——assistant-ui 是 L3 Web-only 库，
  * 按 BUILD-SPEC §3.5 不进 core；喵叫生成/i18n 仍复用 core 的领域逻辑。
  */

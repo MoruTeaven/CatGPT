@@ -1,7 +1,7 @@
 {
   "name": "@moruteaven/catgpt-ui-dom",
   "version": "0.1.0-dev.1",
-  "description": "喵 GPT UI 契约的 DOM 实现（web / uTools / ZTools 共用）",
+  "description": "CatGPT UI 契约的 DOM 实现（web / uTools / ZTools 共用）",
   "type": "module",
   "exports": {
     ".": "./src/index.tsx"

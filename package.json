@@ -3,7 +3,7 @@
   "version": "0.1.0-dev.1",
   "private": true,
   "type": "module",
-  "description": "喵 GPT —— 不管你发什么，都只会喵喵叫。纯前端恶搞项目。",
+  "description": "CatGPT —— 不管你发什么，都只会喵喵叫。纯前端恶搞项目。",
   "packageManager": "pnpm@11.7.0",
   "scripts": {
     "build": "matcha build",

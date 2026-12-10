@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 
 /**
- * 喵 GPT 网页版的独立构建配置。
+ * CatGPT 网页版的独立构建配置。
  * 直接复用 core/ 与 packages/ui-dom/ 的源码，通过 alias 解析，
  * 不依赖本地 matchabuild——公开仓库 clone 后即可构建。
  */

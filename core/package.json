@@ -1,7 +1,7 @@
 {
   "name": "@moruteaven/catgpt-core",
   "version": "0.1.0-dev.1",
-  "description": "喵 GPT 跨端核心：业务逻辑、i18n、平台契约与语义 UI",
+  "description": "CatGPT 跨端核心：业务逻辑、i18n、平台契约与语义 UI",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

@@ -3,7 +3,7 @@
   "version": "0.1.0-dev.1",
   "private": true,
   "type": "module",
-  "description": "喵 GPT 网页版的独立构建入口：只用公共 npm 依赖，供 GitHub Pages 部署",
+  "description": "CatGPT 网页版的独立构建入口：只用公共 npm 依赖，供 GitHub Pages 部署",
   "scripts": {
     "build": "vite build",
     "dev": "vite"

@@ -10,7 +10,7 @@ import react from '@vitejs/plugin-react';
 export default defineBuildConfig({
   app: {
     name: 'catgpt',
-    displayName: '喵 GPT',
+    displayName: 'CatGPT',
     versionFrom: 'package.json',
   },
 

@@ -30,7 +30,7 @@ function useTypewriter(text: string | null, speed = 45) {
 }
 
 /**
- * 喵 GPT 主界面：ChatGPT 式双栏布局。
+ * CatGPT 主界面：ChatGPT 式双栏布局。
  * 只用语义组件（BUILD-SPEC §3.5），视觉由端侧 ui-dom 注入。
  */
 export function App({ adapter }: { adapter: PlatformAdapter }) {
