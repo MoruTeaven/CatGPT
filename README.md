@@ -8,7 +8,17 @@
 
 ## 在线体验
 
-[在线体验](https://app.catgpt.moruteaven.com/) · [Vercel](https://catgpt.vercel.app/)
+[在线体验](https://app.catgpt.moruteaven.com/)
+
+## 部署到 Vercel
+
+本项目用 Vercel 托管网页版。由于源码分属多个 workspace 包，云端构建链路较脆弱，推荐**本地构建后再部署静态产物**：
+
+```bash
+pnpm deploy:vercel
+```
+
+`dist/web/vercel.json` 已声明为纯静态站点（无需云端构建）。首次部署后用 `vercel domains add app.catgpt.moruteaven.com` 绑定域名。
 
 ## 开发
 

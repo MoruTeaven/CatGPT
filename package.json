@@ -17,7 +17,8 @@
     "doctor": "matcha doctor",
     "selfcheck": "matcha selfcheck",
     "graph": "matcha graph",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "deploy:vercel": "node scripts/deploy-vercel.mjs --prod"
   },
   "devDependencies": {
     "@moruteaven/matchabuild": "file:../mocha/packages/matcha",
