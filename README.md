@@ -8,7 +8,7 @@
 
 ## 在线体验
 
-[在线体验](https://app.catgpt.moruteaven.com/) · [GitHub Pages](https://MoruTeaven.github.io/CatGPT/)
+[在线体验](https://app.catgpt.moruteaven.com/) · [Vercel](https://catgpt.vercel.app/)
 
 ## 开发
 
