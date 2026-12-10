@@ -16,6 +16,7 @@ import {
   type TextSize,
 } from '@moruteaven/catgpt-core';
 import { CSS } from './styles';
+import { AUI_CSS } from './aui/styles';
 
 /**
  * UI 契约的 DOM 实现：web / uTools / ZTools 三个端共用。
@@ -49,7 +50,7 @@ function installStyles(): void {
   stylesInstalled = true;
   const style = document.createElement('style');
   style.setAttribute('data-catgpt', '');
-  style.textContent = CSS;
+  style.textContent = CSS + '\n' + AUI_CSS;
   document.head.appendChild(style);
 }
 
@@ -133,3 +134,6 @@ export function installDomPrimitives(): void {
   installStyles();
   installPrimitives(domPrimitives);
 }
+
+/** assistant-ui 驱动的完整聊天界面（新入口，替代旧的手工页面） */
+export { AuiChat } from './aui/AuiChat';

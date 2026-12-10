@@ -10,6 +10,7 @@
     "src"
   ],
   "dependencies": {
+    "@assistant-ui/react": "0.15.38",
     "@moruteaven/catgpt-core": "workspace:*",
     "lucide-react": "^1.89.0"
   },
