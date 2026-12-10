@@ -1,5 +1,8 @@
 import { createElement } from 'react';
-import { Cat, Check, Copy, Globe, Send, Trash2 } from 'lucide-react';
+import {
+  Cat, Check, ChevronLeft, Copy, Edit3, Globe, Info, Menu, MessageSquare,
+  MoreHorizontal, Plus, Send, Sparkles, Square, Trash2,
+} from 'lucide-react';
 import {
   installPrimitives,
   type BoxProps,
@@ -12,10 +15,11 @@ import {
   type TextProps,
   type TextSize,
 } from '@moruteaven/catgpt-core';
+import { CSS } from './styles';
 
 /**
  * UI 契约的 DOM 实现：web / uTools / ZTools 三个端共用。
- * 仅此文件出现平台标签；core/src/ui 由门禁保证无原生标签。
+ * 仅此目录出现平台标签；core/src/ui 由门禁保证无原生标签。
  */
 
 const TEXT_SIZE_PX: Record<TextSize, number> = { title: 22, body: 15, caption: 13 };
@@ -27,10 +31,31 @@ const ICONS = {
   cat: Cat,
   copy: Copy,
   check: Check,
+  plus: Plus,
+  sidebar: ChevronLeft,
+  message: MessageSquare,
+  sparkles: Sparkles,
+  more: MoreHorizontal,
+  edit: Edit3,
+  stop: Square,
+  chevron: ChevronLeft,
+  info: Info,
+  menu: Menu,
 } satisfies Record<IconName, typeof Send>;
 
-function Stack({ direction = 'column', gap = 0, align, justify, padding = 0, style, children }: StackProps) {
+let stylesInstalled = false;
+function installStyles(): void {
+  if (stylesInstalled || typeof document === 'undefined') return;
+  stylesInstalled = true;
+  const style = document.createElement('style');
+  style.setAttribute('data-catgpt', '');
+  style.textContent = CSS;
+  document.head.appendChild(style);
+}
+
+function Stack({ direction = 'column', gap = 0, align, justify, padding = 0, style, className, children }: StackProps) {
   return createElement('div', {
+    className,
     style: {
       display: 'flex',
       flexDirection: direction,
@@ -43,62 +68,68 @@ function Stack({ direction = 'column', gap = 0, align, justify, padding = 0, sty
   }, children);
 }
 
-function Text({ size = 'body', color, style, children }: TextProps) {
+function Text({ size = 'body', color, style, className, children }: TextProps) {
   return createElement('span', {
+    className,
     style: { fontSize: TEXT_SIZE_PX[size], color, ...style },
   }, children);
 }
 
-function Button({ onPress, disabled, style, children, ariaLabel }: ButtonProps) {
+function Button({ onPress, disabled, style, className, children, ariaLabel, title }: ButtonProps) {
   return createElement('button', {
+    className,
     onClick: onPress,
     disabled,
     'aria-label': ariaLabel,
-    style: {
-      padding: '8px 12px',
-      border: '1px solid #d9d9e3',
-      borderRadius: 10,
-      background: '#fff',
-      color: '#2b2b3a',
-      fontSize: 14,
-      cursor: disabled ? 'default' : 'pointer',
-      opacity: disabled ? 0.5 : 1,
-      ...style,
-    },
+    title,
+    type: 'button',
+    style,
   }, children);
 }
 
-function Box({ padding = 0, style, children }: BoxProps) {
-  return createElement('div', { style: { padding, ...style } }, children);
+function Box({ padding = 0, style, className, onClick, elementRef, children }: BoxProps) {
+  return createElement('div', {
+    className,
+    onClick,
+    ref: elementRef as (el: HTMLDivElement | null) => void,
+    style: { padding, ...style },
+  }, children);
 }
 
-function Input({ value, onChange, placeholder, ariaLabel, onKeyDown, style }: InputProps) {
+function Input({ value, onChange, placeholder, multiline, ariaLabel, onKeyDown, style, className }: InputProps) {
+  if (multiline) {
+    return createElement('textarea', {
+      className,
+      value,
+      rows: 1,
+      onChange: (e: { target: { value: string } }) => onChange(e.target.value),
+      onKeyDown: onKeyDown ? (e: { key: string; shiftKey: boolean }) => {
+        if (e.key === 'Enter' && !e.shiftKey) onKeyDown(e.key);
+      } : undefined,
+      placeholder,
+      'aria-label': ariaLabel,
+      style,
+    });
+  }
   return createElement('input', {
+    className,
     value,
     onChange: (e: { target: { value: string } }) => onChange(e.target.value),
     onKeyDown: onKeyDown ? (e: { key: string }) => onKeyDown(e.key) : undefined,
     placeholder,
     'aria-label': ariaLabel,
-    style: {
-      width: '100%',
-      boxSizing: 'border-box',
-      padding: '10px 14px',
-      border: '1px solid #d9d9e3',
-      borderRadius: 10,
-      fontSize: 15,
-      outline: 'none',
-      ...style,
-    },
+    style,
   });
 }
 
-function Icon({ name, size = 18, color = 'currentColor' }: IconProps) {
-  return createElement(ICONS[name], { size, color, 'aria-hidden': true });
+function Icon({ name, size = 18, color = 'currentColor', className }: IconProps) {
+  return createElement(ICONS[name], { size, color, className, 'aria-hidden': true });
 }
 
-export const domPrimitives: PrimitivesHost = { Stack, Text, Button, Box, Input, Icon };
+export const domPrimitives: PrimitivesHost = { Stack, Text, Button, Box, Input, Icon, installStyles };
 
 /** 各 Web 系端入口调用一次 */
 export function installDomPrimitives(): void {
+  installStyles();
   installPrimitives(domPrimitives);
 }

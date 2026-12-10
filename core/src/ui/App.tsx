@@ -1,37 +1,84 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  appendMessage,
+  createSession,
+  loadSessions,
+  saveSessions,
+  sessionTitle,
+  type ChatSession,
+} from '../domain/chat';
 import { generateMeow, type MeowLocale } from '../domain/meow';
 import { detectLocale, localeName, LOCALES, t } from '../i18n';
 import type { PlatformAdapter } from '../platform/adapter';
 import { Box, Button, Icon, Input, Stack, Text } from './primitives';
 
-interface ChatMessage {
-  id: number;
-  role: 'user' | 'cat';
-  text: string;
+/** 打字机效果：把回复逐字显示，模拟真实 AI 输出 */
+function useTypewriter(text: string | null, speed = 45) {
+  const [shown, setShown] = useState('');
+  useEffect(() => {
+    if (text === null) { setShown(''); return; }
+    let i = 0;
+    setShown('');
+    const timer = setInterval(() => {
+      i += 1;
+      setShown(text.slice(0, i));
+      if (i >= text.length) clearInterval(timer);
+    }, speed);
+    return () => clearInterval(timer);
+  }, [text, speed]);
+  return shown;
 }
 
 /**
- * 喵 GPT 主界面。
- * 只用语义组件（BUILD-SPEC §3.5），由端侧 ui-dom 注入 DOM 实现。
- * 全部逻辑在本地完成，不发任何网络请求。
+ * 喵 GPT 主界面：ChatGPT 式双栏布局。
+ * 只用语义组件（BUILD-SPEC §3.5），视觉由端侧 ui-dom 注入。
  */
 export function App({ adapter }: { adapter: PlatformAdapter }) {
   const [locale, setLocale] = useState<MeowLocale>(() => detectLocale(adapter.language));
+  const [sessions, setSessions] = useState<ChatSession[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [seed, setSeed] = useState(0);
-  const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [replying, setReplying] = useState(false);
+  const [pendingReply, setPendingReply] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const seedRef = useRef(0);
+  const bottomRef = useRef<unknown>(null);
 
   const m = t(locale);
   const storage = adapter.capabilities.get('storage');
+  const active = sessions.find((s) => s.id === activeId) ?? null;
+  const shownReply = useTypewriter(pendingReply);
 
-  // 记住用户上次选择的语言（能力降级：无存储时忽略）
+  // 首次加载会话与语言
   useEffect(() => {
-    if (!storage) return;
-    void storage.get<MeowLocale>('locale').then((saved) => {
-      if (saved && LOCALES.includes(saved)) setLocale(saved);
+    void loadSessions(storage).then((loaded) => {
+      if (loaded.length) {
+        setSessions(loaded);
+        setActiveId(loaded[0].id);
+      } else {
+        const fresh = createSession();
+        setSessions([fresh]);
+        setActiveId(fresh.id);
+      }
     });
+    if (storage) {
+      void storage.get<MeowLocale>('locale').then((saved) => {
+        if (saved && LOCALES.includes(saved)) setLocale(saved);
+      });
+    }
   }, [storage]);
+
+  // 会话变化即持久化；回复打字期间不落库，结束后再存
+  useEffect(() => {
+    if (!replying) void saveSessions(storage, sessions);
+  }, [sessions, storage, replying]);
+
+  // 自动滚动到底部
+  useEffect(() => {
+    const el = bottomRef.current as { scrollIntoView?: (opts: { behavior: string; block: string }) => void } | null;
+    el?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });
+  }, [sessions, pendingReply, replying]);
 
   function switchLocale() {
     const next = LOCALES[(LOCALES.indexOf(locale) + 1) % LOCALES.length];
@@ -39,129 +86,207 @@ export function App({ adapter }: { adapter: PlatformAdapter }) {
     if (storage) void storage.set('locale', next);
   }
 
-  function send() {
-    const text = draft.trim();
-    if (!text) return;
-    const nextSeed = seed + 1;
-    const reply = generateMeow(text, locale, nextSeed);
-    setMessages((prev) => [
-      ...prev,
-      { id: nextSeed * 2 - 1, role: 'user', text },
-      { id: nextSeed * 2, role: 'cat', text: reply },
-    ]);
-    setSeed(nextSeed);
+  function newChat() {
+    const fresh = createSession();
+    setSessions((prev) => [fresh, ...prev]);
+    setActiveId(fresh.id);
     setDraft('');
   }
 
-  async function copyMessage(id: number, text: string) {
+  function updateActive(updater: (s: ChatSession) => ChatSession) {
+    if (!activeId) return;
+    setSessions((prev) => prev.map((s) => (s.id === activeId ? updater(s) : s)));
+  }
+
+  function send() {
+    const text = draft.trim();
+    if (!text || !active || replying) return;
+    seedRef.current += 1;
+    updateActive((s) => appendMessage(s, 'user', text));
+    setDraft('');
+    setReplying(true);
+
+    const reply = generateMeow(text, locale, seedRef.current);
+    // 模拟“正在思考”：随机 500~1200ms
+    const think = 500 + ((text.length * 137) % 700);
+    setTimeout(() => {
+      setPendingReply(reply);
+      const typed = Math.max(600, reply.length * 45);
+      setTimeout(() => {
+        updateActive((s) => appendMessage(s, 'cat', reply));
+        setPendingReply(null);
+        setReplying(false);
+      }, typed + 120);
+    }, think);
+  }
+
+  async function copyMessage(id: string, text: string) {
     try {
       await adapter.copyText(text);
       setCopiedId(id);
       setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1500);
     } catch {
-      // 复制失败时保持安静——本喵不会说话，只会喵。
+      // 静默失败
     }
   }
 
+  const suggestions = [
+    locale === 'zh-CN' || locale === 'zh-TW' ? '给我讲个笑话' : 'Tell me a joke',
+    locale === 'ja-JP' ? '今日の天気は？' : locale === 'ko-KR' ? '오늘 날씨 어때?' : '写一首诗',
+    locale === 'en-US' ? 'Explain quantum physics' : '帮我做个决定',
+  ];
+
   return (
-    <Stack
-      direction="column"
-      gap={14}
-      padding={16}
-      style={{
-        maxWidth: 720,
-        minHeight: '100vh',
-        margin: '0 auto',
-        boxSizing: 'border-box',
-      }}
-    >
-      <Stack direction="row" justify="space-between" align="center">
-        <Stack direction="row" gap={10} align="center">
-          <Icon name="cat" size={30} color="#7c5cff" />
-          <Stack direction="column" gap={2}>
-            <Text size="title" style={{ fontWeight: 700 }}>{m.appName}</Text>
-            <Text size="caption" color="#8a8a9a">{m.tagline}</Text>
-          </Stack>
-        </Stack>
-        <Button onPress={switchLocale} ariaLabel={m.language} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Icon name="globe" size={16} />
-          <Text size="caption">{localeName(locale)}</Text>
-        </Button>
-      </Stack>
-
-      <Box
-        style={{
-          flex: 1,
-          minHeight: 240,
-          maxHeight: '60vh',
-          overflowY: 'auto',
-          border: '1px solid #e6e6ef',
-          borderRadius: 14,
-          padding: 14,
-          background: '#ffffff',
-        }}
-      >
-        <Stack direction="column" gap={12}>
-          <Stack direction="row">
-            <Box style={{ maxWidth: '82%', background: '#f0edff', borderRadius: '14px 14px 14px 4px', padding: '10px 14px' }}>
-              <Text size="caption" color="#7c5cff" style={{ fontWeight: 600 }}>{m.cat}</Text>
-              <Text>{m.welcome}</Text>
-            </Box>
+    <Box className="app-shell">
+      {/* 侧栏 */}
+      <Box className={`sidebar ${sidebarOpen ? '' : 'sidebar--collapsed'}`}>
+        <Stack direction="column" gap={0} style={{ height: '100%' }}>
+          <Stack direction="column" gap={10} className="sidebar-top">
+            <Stack direction="row" justify="space-between" align="center" style={{ width: '100%' }}>
+              <Text size="caption" className="sidebar-brand">{m.appName}</Text>
+              <Button className="icon-btn" onPress={() => setSidebarOpen(false)} ariaLabel={m.menu} title={m.menu}>
+                <Icon name="sidebar" size={18} />
+              </Button>
+            </Stack>
+            <Button className="new-chat-btn" onPress={newChat}>
+              <Icon name="plus" size={16} />
+              <Text size="caption">{m.newChat}</Text>
+            </Button>
           </Stack>
 
-          {messages.map((msg) => (
-            <Stack key={msg.id} direction="row" justify={msg.role === 'user' ? 'flex-end' : 'flex-start'}>
-              <Stack direction="column" gap={4} style={{ maxWidth: '82%' }}>
-                <Box
-                  style={{
-                    background: msg.role === 'user' ? '#7c5cff' : '#f0edff',
-                    borderRadius: msg.role === 'user' ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
-                    padding: '10px 14px',
+          <Box className="session-list">
+            {sessions.map((s) => (
+              <Box
+                key={s.id}
+                className={`session-item ${s.id === activeId ? 'session-item--active' : ''}`}
+                onClick={() => setActiveId(s.id)}
+              >
+                <Icon name="message" size={15} />
+                <Text size="caption" className="session-title">{sessionTitle(s, m.newChat)}</Text>
+                <Button
+                  className="icon-btn session-delete"
+                  ariaLabel={m.clear}
+                  title={m.clear}
+                  onPress={() => {
+                    setSessions((prev) => {
+                      const next = prev.filter((x) => x.id !== s.id);
+                      if (s.id === activeId) {
+                        if (next.length) setActiveId(next[0].id);
+                        else { const fresh = createSession(); setActiveId(fresh.id); return [fresh]; }
+                      }
+                      return next;
+                    });
                   }}
                 >
-                  <Text size="caption" color={msg.role === 'user' ? '#e9e4ff' : '#7c5cff'} style={{ fontWeight: 600 }}>
-                    {msg.role === 'user' ? m.you : m.cat}
-                  </Text>
-                  <Text style={{ color: msg.role === 'user' ? '#ffffff' : '#2b2b3a', wordBreak: 'break-word' }}>{msg.text}</Text>
-                </Box>
-                {msg.role === 'cat' ? (
-                  <Button
-                    onPress={() => void copyMessage(msg.id, msg.text)}
-                    ariaLabel={m.copy}
-                    style={{ alignSelf: 'flex-start', border: 'none', background: 'transparent', padding: 2, color: '#9a9aab' }}
-                  >
-                    <Icon name={copiedId === msg.id ? 'check' : 'copy'} size={14} />
-                  </Button>
-                ) : null}
-              </Stack>
-            </Stack>
-          ))}
+                  <Icon name="trash" size={14} />
+                </Button>
+              </Box>
+            ))}
+          </Box>
+
+          <Box className="sidebar-bottom">
+            <Button className="icon-btn" onPress={switchLocale} ariaLabel={m.language} title={m.language}>
+              <Icon name="globe" size={16} />
+              <Text size="caption">{localeName(locale)}</Text>
+            </Button>
+            <Text size="caption" className="sidebar-version">{m.footer}</Text>
+          </Box>
         </Stack>
       </Box>
 
-      <Stack direction="row" gap={8} align="center" style={{ flexWrap: 'wrap' }}>
-        <Box style={{ flex: 1, minWidth: 200 }}>
-          <Input
-            value={draft}
-            onChange={setDraft}
-            placeholder={m.placeholder}
-            ariaLabel={m.placeholder}
-            onKeyDown={(key) => { if (key === 'Enter' && draft.trim()) send(); }}
-          />
-        </Box>
-        <Button onPress={send} disabled={!draft.trim()} ariaLabel={m.send} style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#7c5cff', color: '#fff', borderColor: '#7c5cff' }}>
-          <Icon name="send" size={16} color="#ffffff" />
-          <Text size="caption" style={{ color: '#ffffff' }}>{m.send}</Text>
-        </Button>
-        <Button onPress={() => setMessages([])} ariaLabel={m.clear} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Icon name="trash" size={16} />
-          <Text size="caption">{m.clear}</Text>
-        </Button>
-      </Stack>
+      {/* 主区 */}
+      <Stack direction="column" className="main">
+        <Stack direction="row" align="center" justify="space-between" className="main-header">
+          <Stack direction="row" align="center" gap={10}>
+            {!sidebarOpen ? (
+              <Button className="icon-btn" onPress={() => setSidebarOpen(true)} ariaLabel={m.menu} title={m.menu}>
+                <Icon name="sidebar" size={18} />
+              </Button>
+            ) : null}
+            <Icon name="cat" size={22} />
+            <Text size="body" className="main-title">{m.appName}</Text>
+            <Text size="caption" className="main-subtitle">{m.tagline}</Text>
+          </Stack>
+          <Button className="icon-btn" onPress={() => setSessions([])} ariaLabel={m.clear} title={m.clear}>
+            <Icon name="trash" size={17} />
+          </Button>
+        </Stack>
 
-      <Text size="caption" color="#a0a0ae" style={{ textAlign: 'center' }}>
-        {m.footer} · {__APP_VERSION__} · {__PLATFORM__}
-      </Text>
-    </Stack>
+        <Box className="thread">
+          {!active || active.messages.length === 0 ? (
+            <Stack direction="column" align="center" justify="center" className="empty">
+              <Box className="empty-logo"><Icon name="cat" size={44} /></Box>
+              <Text size="title" className="empty-title">{m.appName}</Text>
+              <Text size="caption" className="empty-sub">{m.about}</Text>
+              <Stack direction="row" gap={10} className="suggestions">
+                {suggestions.map((s) => (
+                  <Box key={s} className="suggestion" onClick={() => setDraft(s)}>
+                    <Icon name="sparkles" size={15} />
+                    <Text size="caption">{s}</Text>
+                  </Box>
+                ))}
+              </Stack>
+            </Stack>
+          ) : (
+            <Stack direction="column" gap={18} className="messages">
+              {active.messages.map((msg) => (
+                <Stack key={msg.id} direction="row" gap={12} className={msg.role === 'user' ? 'row row--user' : 'row'}>
+                  <Box className={`avatar ${msg.role === 'cat' ? 'avatar--cat' : 'avatar--user'}`}>
+                    <Icon name={msg.role === 'cat' ? 'cat' : 'edit'} size={17} />
+                  </Box>
+                  <Stack direction="column" gap={6} className="bubble-wrap">
+                    <Text size="caption" className="bubble-author">{msg.role === 'cat' ? m.cat : m.you}</Text>
+                    <Box className={`bubble ${msg.role === 'cat' ? 'bubble--cat' : 'bubble--user'}`}>
+                      <Text>{msg.text}</Text>
+                    </Box>
+                    {msg.role === 'cat' ? (
+                      <Button className="copy-btn" onPress={() => void copyMessage(msg.id, msg.text)} ariaLabel={m.copy} title={m.copy}>
+                        <Icon name={copiedId === msg.id ? 'check' : 'copy'} size={14} />
+                      </Button>
+                    ) : null}
+                  </Stack>
+                </Stack>
+              ))}
+
+              {replying ? (
+                <Stack direction="row" gap={12} className="row">
+                  <Box className="avatar avatar--cat"><Icon name="cat" size={17} /></Box>
+                  <Stack direction="column" gap={6} className="bubble-wrap">
+                    <Text size="caption" className="bubble-author">{m.cat}</Text>
+                    {pendingReply === null ? (
+                      <Box className="bubble bubble--cat thinking">
+                        <Text size="caption">{m.thinking}</Text>
+                      </Box>
+                    ) : (
+                      <Box className="bubble bubble--cat">
+                        <Text>{shownReply}<Box className="cursor" /></Text>
+                      </Box>
+                    )}
+                  </Stack>
+                </Stack>
+              ) : null}
+              <Box elementRef={(el) => { bottomRef.current = el; }} style={{ height: 1 }} />
+            </Stack>
+          )}
+        </Box>
+
+        <Box className="composer-wrap">
+          <Box className="composer">
+            <Input
+              value={draft}
+              onChange={setDraft}
+              placeholder={m.placeholder}
+              ariaLabel={m.placeholder}
+              multiline
+              onKeyDown={(key) => { if (key === 'Enter' && !key.includes('Shift')) send(); }}
+            />
+            <Button className="send-btn" onPress={send} disabled={!draft.trim() || replying} ariaLabel={m.send}>
+              <Icon name={replying ? 'stop' : 'send'} size={18} />
+            </Button>
+          </Box>
+          <Text size="caption" className="disclaimer">{m.footer}</Text>
+        </Box>
+      </Stack>
+    </Box>
   );
 }

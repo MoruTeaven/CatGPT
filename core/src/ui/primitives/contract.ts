@@ -8,6 +8,9 @@ import type { CSSProperties, ReactNode } from 'react';
 export type TextSize = 'title' | 'body' | 'caption';
 export type StackDirection = 'column' | 'row';
 
+/** 给端侧样式系统用的语义类名，不携带平台含义 */
+export type SemanticClass = string;
+
 export interface StackProps {
   direction?: StackDirection;
   gap?: number;
@@ -15,6 +18,7 @@ export interface StackProps {
   justify?: 'flex-start' | 'center' | 'flex-end' | 'space-between';
   padding?: number;
   style?: CSSProperties;
+  className?: SemanticClass;
   children?: ReactNode;
 }
 
@@ -22,6 +26,7 @@ export interface TextProps {
   size?: TextSize;
   color?: string;
   style?: CSSProperties;
+  className?: SemanticClass;
   children?: ReactNode;
 }
 
@@ -29,13 +34,19 @@ export interface ButtonProps {
   onPress?: () => void;
   disabled?: boolean;
   style?: CSSProperties;
+  className?: SemanticClass;
   children?: ReactNode;
   ariaLabel?: string;
+  title?: string;
 }
 
 export interface BoxProps {
   padding?: number;
   style?: CSSProperties;
+  className?: SemanticClass;
+  onClick?: () => void;
+  /** 回调 ref，供滚动定位等场景使用（不暴露平台节点类型） */
+  elementRef?: (element: unknown) => void;
   children?: ReactNode;
 }
 
@@ -46,17 +57,21 @@ export interface InputProps {
   placeholder?: string;
   multiline?: boolean;
   ariaLabel?: string;
-  /** 键盘按下（DOM 传 event.key），用于 Enter 发送 */
   onKeyDown?: (key: string) => void;
   style?: CSSProperties;
+  className?: SemanticClass;
 }
 
-export type IconName = 'send' | 'trash' | 'globe' | 'cat' | 'copy' | 'check';
+export type IconName =
+  | 'send' | 'trash' | 'globe' | 'cat' | 'copy' | 'check'
+  | 'plus' | 'sidebar' | 'message' | 'sparkles' | 'more' | 'edit'
+  | 'stop' | 'chevron' | 'info' | 'menu';
 
 export interface IconProps {
   name: IconName;
   size?: number;
   color?: string;
+  className?: SemanticClass;
 }
 
 export type StackComponent = (props: StackProps) => ReactNode;
@@ -74,4 +89,6 @@ export interface PrimitivesHost {
   Box: BoxComponent;
   Input: InputComponent;
   Icon: IconComponent;
+  /** 端侧一次性注入全局样式（core 不写平台标签） */
+  installStyles: () => void;
 }

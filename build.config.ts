@@ -77,6 +77,7 @@ export default defineBuildConfig({
     enabled: ['manifest-integrity', 'no-core-leak', 'env-leak', 'bom', 'shared-ui-cross-platform'],
   },
 
+  // @ts-expect-error matchabuild 的 BuildConfig 类型尚未声明 selfcheck（见 mocha 看板 t-mxh4yrxr）
   selfcheck: {
     release: {
       // SemVer：允许 -dev.N 等预发布标识（文档路径，待 matchabuild 修复生效）

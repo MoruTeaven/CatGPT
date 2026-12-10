@@ -16,6 +16,9 @@ export interface Messages {
   cat: string;
   about: string;
   copy: string;
+  newChat: string;
+  thinking: string;
+  menu: string;
 }
 
 const DICT: Record<MeowLocale, Messages> = {
@@ -32,6 +35,9 @@ const DICT: Record<MeowLocale, Messages> = {
     cat: '喵',
     about: '一个只会喵喵叫的聊天页面。',
     copy: '复制',
+    newChat: '新建对话',
+    thinking: '本喵正在思考……',
+    menu: '侧栏',
   },
   'zh-TW': {
     appName: '喵 GPT',
@@ -46,6 +52,9 @@ const DICT: Record<MeowLocale, Messages> = {
     cat: '喵',
     about: '一個只會喵喵叫的聊天頁面。',
     copy: '複製',
+    newChat: '新建對話',
+    thinking: '本喵正在思考……',
+    menu: '側欄',
   },
   'en-US': {
     appName: 'Meow GPT',
@@ -60,6 +69,9 @@ const DICT: Record<MeowLocale, Messages> = {
     cat: 'Meow',
     about: 'A chat page that only meows.',
     copy: 'Copy',
+    newChat: 'New chat',
+    thinking: 'Meow is thinking…',
+    menu: 'Sidebar',
   },
   'ja-JP': {
     appName: 'ニャ GPT',
@@ -74,6 +86,9 @@ const DICT: Record<MeowLocale, Messages> = {
     cat: 'ニャ',
     about: 'ニャーとしか言わないチャットページ。',
     copy: 'コピー',
+    newChat: '新しいチャット',
+    thinking: 'ニャーと考え中……',
+    menu: 'サイドバー',
   },
   'ko-KR': {
     appName: '야옹 GPT',
@@ -88,6 +103,9 @@ const DICT: Record<MeowLocale, Messages> = {
     cat: '야옹',
     about: '야옹만 하는 채팅 페이지.',
     copy: '복사',
+    newChat: '새 채팅',
+    thinking: '야옹 생각 중……',
+    menu: '사이드바',
   },
 };
 
