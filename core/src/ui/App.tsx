@@ -207,7 +207,7 @@ export function App({ adapter }: { adapter: PlatformAdapter }) {
             <Text size="body" className="main-title">{m.appName}</Text>
             <Text size="caption" className="main-subtitle">{m.tagline}</Text>
           </Stack>
-          <Button className="icon-btn" onPress={() => setSessions([])} ariaLabel={m.clear} title={m.clear}>
+          <Button className="icon-btn" onPress={() => updateActive((s) => ({ ...s, messages: [] }))} ariaLabel={m.clear} title={m.clear}>
             <Icon name="trash" size={17} />
           </Button>
         </Stack>
