@@ -24,10 +24,7 @@ jobs:
         with:
           node-version: '22'
 
-      # 启用 Pages（首次部署时自动配置），后续运行是幂等的
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       # site/ 是独立的纯前端构建入口：只用公共 npm 依赖，
       # 在 site/ 目录内用 npm 安装，绕开根 workspace 的 pnpm lockfile 与本地 matchabuild 依赖。
