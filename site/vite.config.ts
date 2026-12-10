@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+﻿import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,10 +6,7 @@ import { fileURLToPath } from 'node:url';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 
 /**
- * CatGPT 网页版的独立构建配置。
- * 直接复用 core/ 与 packages/ui-dom/ 的源码，通过 alias 解析，
- * 不依赖本地 matchabuild——公开仓库 clone 后即可构建。
- */
+ * CatGPT 缃戦〉鐗堢殑鐙珛鏋勫缓閰嶇疆銆? * 鐩存帴澶嶇敤 core/ 涓?packages/ui-dom/ 鐨勬簮鐮侊紝閫氳繃 alias 瑙ｆ瀽锛? * 涓嶄緷璧栨湰鍦?matchabuild鈥斺€斿叕寮€浠撳簱 clone 鍚庡嵆鍙瀯寤恒€? */
 export default defineConfig({
   root: dir,
   base: './',
@@ -22,10 +19,8 @@ export default defineConfig({
     alias: [
       { find: /^@moruteaven\/catgpt-core$/, replacement: path.resolve(dir, '../core/src/index.ts') },
       { find: /^@moruteaven\/catgpt-ui-dom$/, replacement: path.resolve(dir, '../packages/ui-dom/src/index.tsx') },
-      // 源码位于仓库其它包中，但依赖只装在 site/node_modules；
-      // 用正则精确匹配包名本身（保留 react-dom/client 等子路径），
-      // 让 Vite 从固定位置解析这些第三方依赖。
-      { find: /^react(\/.*)?$/, replacement: path.resolve(dir, 'node_modules/react') + '$1' },
+      // 婧愮爜浣嶄簬浠撳簱鍏跺畠鍖呬腑锛屼絾渚濊禆鍙鍦?site/node_modules锛?      // 鐢ㄦ鍒欑簿纭尮閰嶅寘鍚嶆湰韬紙淇濈暀 react-dom/client 绛夊瓙璺緞锛夛紝
+      // 璁?Vite 浠庡浐瀹氫綅缃В鏋愯繖浜涚涓夋柟渚濊禆銆?      { find: /^react(\/.*)?$/, replacement: path.resolve(dir, 'node_modules/react') + '$1' },
       { find: /^react-dom(\/.*)?$/, replacement: path.resolve(dir, 'node_modules/react-dom') + '$1' },
       { find: /^lucide-react$/, replacement: path.resolve(dir, 'node_modules/lucide-react') },
       { find: /^@assistant-ui\/react$/, replacement: path.resolve(dir, 'node_modules/@assistant-ui/react') },
@@ -37,3 +32,4 @@ export default defineConfig({
     target: 'es2022',
   },
 });
+
