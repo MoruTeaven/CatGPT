@@ -20,21 +20,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.7.0
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: pnpm
 
-      # site/ 是独立的纯前端构建入口，用公共 npm 依赖，不依赖本地 matchabuild
+      # 启用 Pages（首次部署时自动配置），后续运行是幂等的
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      # site/ 是独立的纯前端构建入口：只用公共 npm 依赖，
+      # 在 site/ 目录内用 npm 安装，绕开根 workspace 的 pnpm lockfile 与本地 matchabuild 依赖。
       - name: Install site dependencies
-        run: pnpm --dir site install --frozen-lockfile=false
+        working-directory: site
+        run: npm install --no-audit --no-fund
 
       - name: Build web
-        run: pnpm --dir site build
+        working-directory: site
+        run: npm run build
 
       - uses: actions/upload-pages-artifact@v3
         with:
