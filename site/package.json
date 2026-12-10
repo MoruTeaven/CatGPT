@@ -1,0 +1,21 @@
+{
+  "name": "catgpt-site",
+  "version": "0.1.0-dev.1",
+  "private": true,
+  "type": "module",
+  "description": "喵 GPT 网页版的独立构建入口：只用公共 npm 依赖，供 GitHub Pages 部署",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@assistant-ui/react": "0.15.38",
+    "lucide-react": "1.89.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.7.0",
+    "vite": "6.4.6"
+  }
+}

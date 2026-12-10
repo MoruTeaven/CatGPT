@@ -4,11 +4,24 @@
 
 - 无后端、无网络请求，所有逻辑都在浏览器本地运行
 - 多语言（i18n）：简体中文 / 繁體中文 / English / 日本語 / 한국어，随系统语言自动切换，也可手动轮换并记住选择
-- 一码三端：网页、uTools 插件、ZTools 插件，用 [`@moruteaven/matchabuild`](https://github.com/) 统一编排构建
+- 一码三端：网页、uTools 插件、ZTools 插件，用 [@moruteaven/matchabuild](https://github.com/MoruTeaven/Matcha-Build) 统一编排构建
+
+## 在线体验
+
+[GitHub Pages 在线版](https://MoruTeaven.github.io/catGPT/)
 
 ## 开发
 
 需要 Node.js ≥ 20.10 与 pnpm 11。
+
+网页版可以独立构建，`site/` 只用公共 npm 依赖，不需要本地的 matchabuild：
+
+```bash
+pnpm --dir site install
+pnpm --dir site build   # 产物在 dist/web/
+```
+
+GitHub Pages 的部署流程用的就是这条独立构建路径。三端插件的完整构建仍需要 matchabuild（见下）。
 
 ```bash
 pnpm install
