@@ -5,6 +5,14 @@ export { createCapabilityRegistry } from './platform/capability';
 export type { StorageCapability, StorageDriver } from './platform/storage';
 export { createStorage } from './platform/storage';
 export { generateMeow, type MeowLocale } from './domain/meow';
+export {
+  createSession,
+  loadSessions,
+  saveSessions,
+  sessionTitle,
+  type ChatMessage,
+  type ChatSession,
+} from './domain/chat';
 export { detectLocale, localeName, t, LOCALES, type Messages } from './i18n';
 export {
   Stack,

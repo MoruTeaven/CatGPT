@@ -31,11 +31,47 @@ export const AUI_CSS = `
   border: none; border-radius: 4px; background: transparent; color: inherit; cursor: pointer;
 }
 .aui-icon-btn:hover { background: var(--aui-forest-hover); color: #fff; }
-.aui-sidebar-hint { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; color: rgba(216,221,210,.5); }
-.aui-sidebar-hint p { font-size: 13px; line-height: 1.8; margin: 0; }
+.aui-new-chat {
+  display: inline-flex; align-items: center; gap: 8px; width: 100%;
+  padding: 9px 12px; border: none; border-radius: 4px;
+  background: var(--aui-clay); color: #fff8f3; font-size: 13px; cursor: pointer;
+}
+.aui-new-chat:hover { background: #d2604a; }
+.aui-history { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 12px 2px 4px; }
+.aui-history::-webkit-scrollbar { width: 6px; }
+.aui-history::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 3px; }
+.aui-history-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(216,221,210,.45); padding: 0 10px 6px; }
+.aui-session {
+  display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 4px;
+  cursor: pointer; font-size: 13px; color: rgba(216,221,210,.85);
+}
+.aui-session:hover { background: var(--aui-forest-hover); color: #fff; }
+.aui-session--active { background: var(--aui-forest-hover); color: #fff; }
+.aui-session-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aui-session-delete {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border: none; border-radius: 3px; background: transparent;
+  color: rgba(216,221,210,.45); cursor: pointer; opacity: 0;
+}
+.aui-session:hover .aui-session-delete { opacity: 1; }
+.aui-session-delete:hover { background: rgba(192,83,58,.25); color: #f0a58c; }
 .aui-sidebar-bottom { border-top: 1px solid rgba(255,255,255,.1); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-.aui-locale-btn { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: none; color: #d8ddd2; font-size: 13px; cursor: pointer; padding: 6px; border-radius: 4px; }
+.aui-locale-menu { position: relative; }
+.aui-locale-btn { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: none; color: #d8ddd2; font-size: 13px; cursor: pointer; padding: 6px; border-radius: 4px; width: 100%; justify-content: flex-start; }
 .aui-locale-btn:hover { background: var(--aui-forest-hover); }
+.aui-locale-list {
+  position: absolute; bottom: calc(100% + 6px); left: 0; right: 0;
+  display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: #2c5047; border: 1px solid rgba(255,255,255,.12); border-radius: 4px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.35); z-index: 20;
+}
+.aui-locale-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 10px; border: none; border-radius: 3px; background: transparent;
+  color: #d8ddd2; font-size: 13px; cursor: pointer; text-align: left;
+}
+.aui-locale-item:hover { background: var(--aui-forest-hover); color: #fff; }
+.aui-locale-item--active { color: #fff; }
 .aui-version { font-size: 10.5px; color: rgba(216,221,210,.55); line-height: 1.6; }
 
 /* 主区 */

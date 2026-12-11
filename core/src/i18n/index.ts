@@ -19,6 +19,8 @@ export interface Messages {
   newChat: string;
   thinking: string;
   menu: string;
+  history: string;
+  deleteSession: string;
   suggestion1: string;
   suggestion2: string;
   suggestion3: string;
@@ -41,6 +43,8 @@ const DICT: Record<MeowLocale, Messages> = {
     newChat: '新建对话',
     thinking: '本喵正在思考……',
     menu: '侧栏',
+    history: '历史对话',
+    deleteSession: '删除对话',
     suggestion1: '给我讲个笑话',
     suggestion2: '写一首诗',
     suggestion3: '帮我做个决定',
@@ -61,6 +65,8 @@ const DICT: Record<MeowLocale, Messages> = {
     newChat: '新建對話',
     thinking: '本喵正在思考……',
     menu: '側欄',
+    history: '歷史對話',
+    deleteSession: '刪除對話',
     suggestion1: '給我講個笑話',
     suggestion2: '寫一首詩',
     suggestion3: '幫我做個決定',
@@ -81,6 +87,8 @@ const DICT: Record<MeowLocale, Messages> = {
     newChat: 'New chat',
     thinking: 'Meow is thinking…',
     menu: 'Sidebar',
+    history: 'History',
+    deleteSession: 'Delete chat',
     suggestion1: 'Tell me a joke',
     suggestion2: 'Write a poem',
     suggestion3: 'Help me decide',
@@ -101,6 +109,8 @@ const DICT: Record<MeowLocale, Messages> = {
     newChat: '新しいチャット',
     thinking: 'ニャーと考え中……',
     menu: 'サイドバー',
+    history: '履歴',
+    deleteSession: 'チャットを削除',
     suggestion1: '冗談を言って',
     suggestion2: '詩を書いて',
     suggestion3: '決めるのを手伝って',
@@ -121,6 +131,8 @@ const DICT: Record<MeowLocale, Messages> = {
     newChat: '새 채팅',
     thinking: '야옹 생각 중……',
     menu: '사이드바',
+    history: '대화 기록',
+    deleteSession: '대화 삭제',
     suggestion1: '농담 해줘',
     suggestion2: '시 써줘',
     suggestion3: '결정 도와줘',
