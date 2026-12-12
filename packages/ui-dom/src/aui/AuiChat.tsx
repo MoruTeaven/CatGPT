@@ -47,7 +47,11 @@ export function AuiChat({ language }: { language: string }) {
   const [locale, setLocale] = useState<MeowLocale>(() => detectLocale(language));
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() => {
+    // 移动端默认收起侧栏，桌面端默认展开
+    if (typeof window === 'undefined') return true;
+    return window.innerWidth > 720;
+  });
   const [localeMenuOpen, setLocaleMenuOpen] = useState(false);
   const seedRef = useRef(0);
   const storage = auiStorage();
