@@ -149,9 +149,21 @@ export const AUI_CSS = `
 .aui-send:hover:not(:disabled) { background: #d2604a; }
 .aui-send:disabled { opacity: .35; cursor: default; }
 .aui-disclaimer { display: block; text-align: center; color: var(--aui-ink-faint); font-size: 11px; margin-top: 11px; }
+.aui-backdrop { display: none; }
 
 @media (max-width: 720px) {
-  .aui-sidebar { position: absolute; z-index: 10; height: 100%; box-shadow: 8px 0 30px rgba(0,0,0,.22); }
+  /* 移动端：侧栏滑入滑出 + 半透明遮罩 */
+  .aui-sidebar {
+    position: absolute; z-index: 20; height: 100%; width: 272px; flex-basis: 272px;
+    box-shadow: 8px 0 30px rgba(0,0,0,.22);
+    transform: translateX(0); transition: transform .26s ease;
+  }
+  .aui-sidebar--collapsed { transform: translateX(-100%); opacity: 1; padding: 18px 14px; }
+  .aui-backdrop {
+    position: absolute; inset: 0; z-index: 10; background: rgba(38,37,31,.32);
+    opacity: 0; pointer-events: none; transition: opacity .26s ease;
+  }
+  .aui-backdrop--visible { opacity: 1; pointer-events: auto; }
   .aui-subtitle { display: none; }
   .aui-header, .aui-viewport, .aui-composer-wrap { padding-left: 16px; padding-right: 16px; }
 }

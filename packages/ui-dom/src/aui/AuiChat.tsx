@@ -113,6 +113,11 @@ export function AuiChat({ language }: { language: string }) {
 
   return (
     <div className="aui-shell">
+      {/* 移动端遮罩：仅窄屏显示，点击收起侧栏 */}
+      <div
+        className={`aui-backdrop ${sidebarOpen ? 'aui-backdrop--visible' : ''}`}
+        onClick={() => setSidebarOpen(false)}
+      />
       {/* 侧栏 */}
       <aside className={`aui-sidebar ${sidebarOpen ? '' : 'aui-sidebar--collapsed'}`}>
         <div className="aui-sidebar-top">
