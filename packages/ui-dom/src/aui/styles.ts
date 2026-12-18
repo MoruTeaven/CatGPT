@@ -160,7 +160,7 @@ export const AUI_CSS = `
   }
   .aui-sidebar--collapsed { transform: translateX(-100%); opacity: 1; padding: 18px 14px; }
   .aui-backdrop {
-    position: absolute; inset: 0; z-index: 10; background: rgba(38,37,31,.32);
+    display: block; position: absolute; inset: 0; z-index: 10; background: rgba(38,37,31,.32);
     opacity: 0; pointer-events: none; transition: opacity .26s ease;
   }
   .aui-backdrop--visible { opacity: 1; pointer-events: auto; }

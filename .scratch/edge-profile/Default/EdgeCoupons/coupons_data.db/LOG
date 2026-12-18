@@ -1,0 +1,5 @@
+2026/12/18-17:10:35.156 20db0 Creating DB F:\Code\OpenSource\catGPT\.scratch\edge-profile\Default\EdgeCoupons/coupons_data.db since it was missing.
+2026/12/18-17:10:35.162 20db0 Reusing MANIFEST F:\Code\OpenSource\catGPT\.scratch\edge-profile\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
+2026/12/18-17:10:41.879 17aa0 Level-0 table #5: started
+2026/12/18-17:10:41.881 17aa0 Level-0 table #5: 683273 bytes OK
+2026/12/18-17:10:41.882 17aa0 Delete type=0 #3
